@@ -1,0 +1,28 @@
+# Kế hoạch triển khai SmartLogistics-UTC
+
+- [x] Thiết lập dự án & Cấu hình môi trường <!-- id: 0 -->
+    - [x] Khởi tạo solution ASP.NET Core MVC <!-- id: 1 -->
+    - [x] Cấu hình Entity Framework Core & SQL Server <!-- id: 2 -->
+    - [x] Thiết lập Identity (Đăng ký, Đăng nhập, Phân quyền) <!-- id: 3 -->
+- [x] Xây dựng Cơ sở dữ liệu <!-- id: 4 -->
+    - [x] Thiết kế ERD (Thực thể: User, Xe, DonHang, ChuyenDi, SuCo, ...) <!-- id: 5 -->
+    - [x] Tạo Migration & Update Database <!-- id: 6 -->
+- [ ] Phát triển Module Admin (Quản trị hệ thống) <!-- id: 7 -->
+    - [ ] Quản lý nhân sự (Tài xế, Điều hành, Kế toán) <!-- id: 8 -->
+    - [ ] Quản lý phương tiện (Xe) <!-- id: 9 -->
+- [ ] Phát triển Module Điều phối (DieuHanh) <!-- id: 10 -->
+    - [ ] Tiếp nhận & Quản lý đơn hàng <!-- id: 11 -->
+    - [ ] Lập lịch trình & Gán xe/tài xế <!-- id: 12 -->
+    - [ ] Tích hợp bản đồ Leaflet.js để xem lộ trình <!-- id: 13 -->
+- [ ] Phát triển Module Tài xế (Mobile Web) <!-- id: 14 -->
+    - [ ] Giao diện Responsive cho Mobile <!-- id: 15 -->
+    - [ ] Xem lịch trình được phân công <!-- id: 16 -->
+    - [ ] Cập nhật trạng thái chuyến đi & Báo cáo sự cố <!-- id: 17 -->
+- [ ] Phát triển Module Tài chính (KeToan) <!-- id: 18 -->
+    - [ ] Trang thống kê doanh thu <!-- id: 19 -->
+- [ ] Tích hợp Real-time & Bản đồ <!-- id: 20 -->
+    - [ ] Cấu hình SignalR để cập nhật vị trí/trạng thái thời gian thực <!-- id: 21 -->
+    - [ ] Hiển thị vị trí xe trên bản đồ quản lý <!-- id: 22 -->
+- [ ] Triển khai & Kiểm thử thực tế <!-- id: 23 -->
+    - [ ] Cấu hình Ngrok để public localhost <!-- id: 24 -->
+    - [ ] Test trên thiết bị di động (iPhone của tài xế) <!-- id: 25 -->

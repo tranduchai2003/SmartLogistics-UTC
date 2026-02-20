@@ -1,0 +1,149 @@
+@model SmartLogistics.Models.Trip
+@using SmartLogistics.Models
+@{
+    ViewData["Title"] = $"Chi tiết chuyến #CD{Model.Id:D3}";
+    Layout = "~/Views/Shared/_DriverLayout.cshtml";
+}
+
+<!-- Trip Header Card -->
+<div class="trip-header-card">
+    <div class="d-flex justify-content-between align-items-start">
+        <div class="trip-id">#CD@(Model.Id.ToString("D3"))</div>
+        @{
+            var statusText = Model.TrangThai switch
+            {
+                TripStatus.ChuaBatDau => "Chưa bắt đầu",
+                TripStatus.DangThucHien => "Đang thực hiện",
+                TripStatus.HoanThanh => "Hoàn thành",
+                _ => "—"
+            };
+        }
+        <span class="badge bg-light text-dark rounded-pill">@statusText</span>
+    </div>
+    <div class="trip-route mt-1">
+        <i class="bi bi-clock me-1"></i> @Model.ThoiGianBatDau.ToString("dd/MM/yyyy HH:mm")
+        @if (Model.ThoiGianKetThuc.HasValue)
+        {
+            <span>→ @Model.ThoiGianKetThuc.Value.ToString("HH:mm")</span>
+        }
+    </div>
+</div>
+
+<!-- Vehicle Stats Row -->
+<div class="vehicle-stats">
+    <div class="vs-item">
+        <div class="vs-value">@(Model.Xe?.BienSo ?? "—")</div>
+        <div class="vs-label">Biển số</div>
+    </div>
+    <div class="vs-item">
+        <div class="vs-value">@(Model.TongKhoangCach > 0 ? Model.TongKhoangCach.ToString("N0") + " km" : "—")</div>
+        <div class="vs-label">Khoảng cách</div>
+    </div>
+    <div class="vs-item">
+        <div class="vs-value">@Model.TripDetails.Count</div>
+        <div class="vs-label">Đơn hàng</div>
+    </div>
+</div>
+
+<!-- Delivery Checklist -->
+<div class="section-title">
+    <i class="bi bi-list-check"></i> Danh sách giao hàng
+</div>
+
+@foreach (var td in Model.TripDetails.OrderBy(td => td.ThuTu))
+{
+    var cardBorder = td.TrangThai switch
+    {
+        TripDetailStatus.DaGiao => "delivery-done",
+        TripDetailStatus.DangGiao => "delivery-active",
+        _ => ""
+    };
+    var tdBadgeClass = td.TrangThai switch
+    {
+        TripDetailStatus.ChuaGiao => "bg-secondary",
+        TripDetailStatus.DangGiao => "bg-primary",
+        TripDetailStatus.DaGiao => "bg-success",
+        _ => "bg-secondary"
+    };
+    var tdStatusText = td.TrangThai switch
+    {
+        TripDetailStatus.ChuaGiao => "Chưa giao",
+        TripDetailStatus.DangGiao => "Đang giao",
+        TripDetailStatus.DaGiao => "Đã giao",
+        _ => "—"
+    };
+
+    <div class="delivery-card @cardBorder">
+        <div class="delivery-header">
+            <strong>#DH@(td.DonHangId.ToString("D3"))</strong>
+            <span class="badge @tdBadgeClass rounded-pill" style="font-size: 0.7rem;">@tdStatusText</span>
+        </div>
+        <div class="delivery-customer">
+            <i class="bi bi-person-fill me-1" style="color: #64748b;"></i>
+            @(td.DonHang?.KhachHang?.TenKhachHang ?? "—")
+        </div>
+
+        @if (td.DonHang != null)
+        {
+            <div class="delivery-address">
+                <i class="bi bi-geo-alt me-1"></i> @td.DonHang.DiemDi → @td.DonHang.DiemDen
+            </div>
+            <div class="delivery-weight mt-1">
+                <i class="bi bi-box me-1"></i> @td.DonHang.KhoiLuong.ToString("N0") kg
+            </div>
+        }
+
+        @if (td.TrangThai == TripDetailStatus.DaGiao && td.ThoiGianGiao.HasValue)
+        {
+            <div class="mt-2" style="font-size: 0.78rem; color: #22c55e;">
+                <i class="bi bi-check-circle-fill me-1"></i> Đã giao lúc @td.ThoiGianGiao.Value.ToString("HH:mm")
+            </div>
+        }
+
+        @if (td.TrangThai == TripDetailStatus.DangGiao && Model.TrangThai == TripStatus.DangThucHien)
+        {
+            <form asp-action="ConfirmDelivery" method="post" class="mt-2"
+                  onsubmit="return confirm('Xác nhận đã giao đơn #DH@(td.DonHangId.ToString("D3"))?');">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="tripDetailId" value="@td.Id" />
+                <button type="submit" class="btn btn-sm btn-success w-100" style="border-radius: 10px;">
+                    <i class="bi bi-check-lg me-1"></i> Xác nhận giao hàng
+                </button>
+            </form>
+        }
+    </div>
+}
+
+<!-- Spacer for sticky actions -->
+<div style="height: 80px;"></div>
+
+<!-- Sticky Bottom Actions -->
+@if (Model.TrangThai != TripStatus.HoanThanh)
+{
+    <div class="sticky-actions">
+        @if (Model.TrangThai == TripStatus.ChuaBatDau)
+        {
+            <form asp-action="StartTrip" asp-route-id="@Model.Id" method="post" class="flex-fill"
+                  onsubmit="return confirm('Bắt đầu chuyến đi này?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-driver btn-driver-success w-100">
+                    <i class="bi bi-play-fill me-1"></i> Bắt đầu chuyến
+                </button>
+            </form>
+        }
+        @if (Model.TrangThai == TripStatus.DangThucHien)
+        {
+            <a asp-action="ReportIncident" asp-route-tripId="@Model.Id"
+               class="btn-driver btn-driver-danger-outline" style="flex: 0 0 auto; width: auto; padding: 12px 16px;">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+            </a>
+            <form asp-action="CompleteTrip" asp-route-id="@Model.Id" method="post" class="flex-fill"
+                  onsubmit="return confirm('Hoàn thành chuyến đi này?');">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn-driver btn-driver-primary w-100">
+                    <i class="bi bi-check-lg me-1"></i> Kết thúc chuyến
+                </button>
+            </form>
+        }
+    </div>
+}

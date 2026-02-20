@@ -1,0 +1,95 @@
+@model SmartLogistics.Models.ViewModels.OrderFormViewModel
+@{
+    ViewData["Title"] = "Chỉnh sửa đơn hàng";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<div class="page-title">
+    <h2><i class="bi bi-pencil-square me-2"></i>Chỉnh sửa đơn hàng #DH@(Model.Id.ToString("D3"))</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Quay lại
+    </a>
+</div>
+
+<div class="card data-card">
+    <div class="card-body p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <div asp-validation-summary="All" class="alert alert-danger alert-custom" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+            <h6 class="text-muted mb-3"><i class="bi bi-person-circle me-1"></i> Thông tin khách hàng</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="KhachHangId" class="form-label"></label>
+                    <select asp-for="KhachHangId" class="form-select" asp-items="@(ViewBag.CustomerList as IEnumerable<SelectListItem>)"></select>
+                    <span asp-validation-for="KhachHangId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr />
+            <h6 class="text-muted mb-3"><i class="bi bi-geo-alt me-1"></i> Thông tin vận chuyển</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="DiemDi" class="form-label"></label>
+                    <input asp-for="DiemDi" class="form-control" />
+                    <span asp-validation-for="DiemDi" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="DiemDen" class="form-label"></label>
+                    <input asp-for="DiemDen" class="form-control" />
+                    <span asp-validation-for="DiemDen" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DiemDiLat" class="form-label"></label>
+                    <input asp-for="DiemDiLat" class="form-control" step="0.0001" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DiemDiLng" class="form-label"></label>
+                    <input asp-for="DiemDiLng" class="form-control" step="0.0001" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DiemDenLat" class="form-label"></label>
+                    <input asp-for="DiemDenLat" class="form-control" step="0.0001" />
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="DiemDenLng" class="form-label"></label>
+                    <input asp-for="DiemDenLng" class="form-control" step="0.0001" />
+                </div>
+            </div>
+
+            <hr />
+            <h6 class="text-muted mb-3"><i class="bi bi-clipboard-data me-1"></i> Chi tiết đơn hàng</h6>
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label asp-for="KhoiLuong" class="form-label"></label>
+                    <input asp-for="KhoiLuong" class="form-control" step="0.1" />
+                    <span asp-validation-for="KhoiLuong" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="GiaCuoc" class="form-label"></label>
+                    <input asp-for="GiaCuoc" class="form-control" step="1000" />
+                    <span asp-validation-for="GiaCuoc" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="NgayGiaoHang" class="form-label"></label>
+                    <input asp-for="NgayGiaoHang" class="form-control" type="date" />
+                </div>
+                <div class="col-12">
+                    <label asp-for="GhiChu" class="form-label"></label>
+                    <textarea asp-for="GhiChu" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+
+            <hr />
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check-lg me-1"></i> Cập nhật</button>
+                <a asp-action="Index" class="btn btn-outline-secondary px-4">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
